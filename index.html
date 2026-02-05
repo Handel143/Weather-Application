@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #87CEEB; /* Light sky blue */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 70%;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .weather-info {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .weather-info div {
+            margin: 10px 0;
+        }
+
+        /* Animations */
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Weather App</h1>
+        <input type="text" id="location" placeholder="Enter location (e.g., London)">
+        <br>
+        <button onclick="getWeather()">Get Weather</button>
+        <div class="weather-info" id="weather-info">
+            <div><strong>Temperature:</strong> <span id="temp"></span> °C</div>
+            <div><strong>Pressure:</strong> <span id="pressure"></span> mb</div>
+            <div><strong>Wind Speed:</strong> <span id="wind"></span> kph</div>
+            <div><strong>Humidity:</strong> <span id="humidity"></span> %</div>
+            <div><strong>Cloud:</strong> <span id="cloud"></span> %</div>
+        </div>
+    </div>
+
+    <!-- Animations -->
+    <div class="sun" id="sun"></div>
+    <div class="rain" id="rain"></div>
+    <div class="cloudy" id="cloudy"></div>
+
+    <script>
+        const apiKey = '1542630f4c0f4594bb8104640260502';
+
+        async function getWeather() {
+            const location = document.getElementById('location').value;
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Location not found');
+                    return;
+                }
+
+                // Display weather info
+                document.getElementById('temp').textContent = data.current.temp_c;
+                document.getElementById('pressure').textContent = data.current.pressure_mb;
+                document.getElementById('wind').textContent = data.current.wind_kph;
+                document.getElementById('humidity').textContent = data.current.humidity;
+                document.getElementById('cloud').textContent = data.current.cloud;
+                document.getElementById('weather-info').style.display = 'block';
+
+                // Hide all animations first
+                document.getElementById('sun').style.display = 'none';
+                document.getElementById('rain').style.display = 'none';
+                document.getElementById('cloudy').style.display = 'none';
+
+                // Show animation based on condition
+                const condition = data.current.condition.text.toLowerCase();
+                if (condition.includes('sunny') || condition.includes('clear')) {
+                    document.getElementById('sun').style.display = 'block';
+                } else if (condition.includes('rain') || condition.includes('shower')) {
+                    document.getElementById('rain').style.display = 'block';
+                } else if (condition.includes('cloudy') || condition.includes('overcast')) {
+                    document.getElementById('cloudy').style.display = 'block';
+                }
+            } catch (error) {
+                alert('Error fetching weather data');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
